@@ -72,7 +72,8 @@ jobs:
           node-version: 26
       # Vercel shows deployments other than the production domain only after a login. The bypass secret
       # (Vercel → project → Settings → Deployment Protection → Protection Bypass for Automation) opens them; it goes
-      # into a copy of the settings, never into the repo.
+      # into a copy of the settings, never into the repo. Only the bypass header, not x-vercel-set-bypass-cookie: that
+      # one answers with a redirect that sets a cookie, and the sitemap fetch (no cookies) then redirects in a loop.
       - name: Settings
         id: settings
         if: steps.what.outputs.branch
@@ -81,7 +82,7 @@ jobs:
         run: |
           if [ -z "$BYPASS" ]; then echo "::error::The VERCEL_AUTOMATION_BYPASS_SECRET secret is missing, Vercel would show a login page"; exit 1; fi
           echo "::add-mask::$BYPASS"
-          jq --arg s "$BYPASS" '.headers = {"x-vercel-protection-bypass": $s, "x-vercel-set-bypass-cookie": "true"}' \
+          jq --arg s "$BYPASS" '.headers = {"x-vercel-protection-bypass": $s}' \
             .github/update-guard.json > "$RUNNER_TEMP/update-guard.json"
           echo "config=$RUNNER_TEMP/update-guard.json" >> "$GITHUB_OUTPUT"
       - if: steps.what.outputs.branch
