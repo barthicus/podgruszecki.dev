@@ -10,8 +10,8 @@ export default defineConfig({
   integrations: [
     sitemap({
       i18n: { defaultLocale: 'en', locales: { en: 'en', pl: 'pl' } },
-      filter: page => !page.includes('/404'),
-      serialize: item => ({ ...item, lastmod: new Date().toISOString() })
+      // No lastmod: the build date on every page told Google that everything changes on every deploy, so it ignored it.
+      filter: page => !page.includes('/404')
     })
   ],
   vite: { plugins: [tailwindcss()] }
