@@ -1,0 +1,98 @@
+# After every production deployment: Lighthouse on the live site, with the same pages and budget as the Lighthouse
+# workflow (lighthouserc.json), so nobody has to run PageSpeed by hand after an update. A page under the budget is
+# measured once more (one run can be a few points off); only if it fails again is the site's owner mailed.
+# Secrets: RESEND_API_KEY, MAIL_TO. See README → Dependency updates and performance.
+name: Production Lighthouse
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Not "lighthouse": the update guard waits for the pull request's check of that name, and this job shows up on
+  # every commit Vercel deploys (skipped for previews).
+  live-site:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    # On the job, not the workflow: preview deployments trigger this workflow too (and skip the job), and must not
+    # cancel a running audit. A newer production deployment does.
+    concurrency:
+      group: production-lighthouse
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Lighthouse on the live site
+        id: lighthouse
+        run: |
+          # The CI config, pointed at the site's address instead of the local build (and with the canonical audit back).
+          # The build has /cv.html, the live site /cv (the .html address only redirects there).
+          site=$(sed -nE "s/^\s*site: '([^']+)'.*/\1/p" astro.config.mjs)
+          jq --arg site "$site" '.ci.collect |= (del(.staticDistDir, .settings.skipAudits)
+            | .url |= map(sub("^http://localhost"; $site) | sub("\\.html$"; "") | if . == $site + "/" then . else sub("/$"; "") end))' \
+            lighthouserc.json > lighthouserc.production.json
+          echo "Pages: $(jq -r '.ci.collect.url | join(", ")' lighthouserc.production.json)"
+          for try in 1 2; do
+            if npx --yes @lhci/cli@0.15 autorun --config=lighthouserc.production.json > lighthouse.log 2>&1; then
+              cat lighthouse.log; echo "Every page is within the budget (try $try)." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+            cat lighthouse.log
+            if [ "$try" = 1 ]; then echo "::warning::Under the budget, measuring again in a minute"; sleep 60; fi
+          done
+          echo "failed=yes" >> "$GITHUB_OUTPUT"
+      - name: Scores
+        if: always() && hashFiles('lhci-report/manifest.json') != ''
+        run: |
+          # Median run of each page, like PageSpeed shows them.
+          {
+            echo; echo "| Page | Performance | Accessibility | Best practices | SEO |"; echo "| --- | --- | --- | --- | --- |"
+            jq -r '.[] | select(.isRepresentativeRun) | .summary as $s | "| \(.url | sub("^https?://[^/]+"; "") | if . == "" then "/" else . end) | \([$s.performance, $s.accessibility, $s["best-practices"], $s.seo] | map(. * 100 | round | tostring) | join(" | ")) |"' lhci-report/manifest.json
+          } > scores.md
+          cat scores.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lighthouse-production
+          path: lhci-report
+          retention-days: 30
+      - name: Mail
+        if: steps.lighthouse.outputs.failed == 'yes'
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          SHA: ${{ github.event.deployment.sha || github.sha }}
+        run: |
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" --jq '.commit.message | split("\n")[0]')
+          {
+            echo "## 🔴 The live site is under the Lighthouse budget"
+            echo
+            echo "Measured twice after the deployment of \`${SHA:0:7}\` ($commit)."
+            [ -f scores.md ] && cat scores.md
+            echo
+            echo "What is under the budget (median of 3 runs):"
+            echo
+            echo "| Page | Check | Budget | Measured |"
+            echo "| --- | --- | --- | --- |"
+            # Scores as 0–100 like PageSpeed shows them, times in ms, layout shift as it is.
+            jq -r 'def fmt: if . >= 10 then round else . * 1000 | round / 1000 end;
+              .[] | select(.level == "error") | (.name == "minScore") as $score
+              | "| \(.url | sub("^https?://[^/]+"; "") | if . == "" then "/" else . end) | \(.auditProperty // .auditId) | \(.operator) \(if $score then .expected * 100 else .expected end | fmt) | \(if $score then .actual * 100 else .actual end | fmt) |"' \
+              .lighthouseci/assertion-results.json
+            echo
+            echo "Budget: \`lighthouserc.json\`. Check the page in [PageSpeed Insights](https://pagespeed.web.dev) and find the change that caused it."
+            echo "[The run, with the full reports]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+          } > mail.md
+          cat mail.md >> "$GITHUB_STEP_SUMMARY"
+          .github/scripts/send-mail.sh "Lighthouse below budget on the live site" mail.md

@@ -1,5 +1,5 @@
 // Renders the built /cv page to a PDF using a locally installed Chrome.
-// Usage: bun run cv:pdf  (builds the site first)
+// Usage: pnpm cv:pdf  (builds the site first)
 import { createServer } from 'node:http'
 import { readFile, writeFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'

@@ -1,0 +1,54 @@
+# Once a month, mails the site's owner what happened to dependency updates: what was merged, what is still waiting, and
+# what was closed. Secrets: RESEND_API_KEY, MAIL_TO. Rules: README → Dependency updates and performance.
+name: Update report
+
+on:
+  schedule:
+    # The 1st of the month in the afternoon, after Dependabot's 06:00 batch has been checked and merged.
+    - cron: "0 14 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Write and send the report
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+        run: |
+          since=$(date -u -d '1 month ago' +%Y-%m-%d)
+          list() { gh pr list --repo "$GITHUB_REPOSITORY" --limit 100 --search "author:app/dependabot $2" --state "$1" --json number,title,url,createdAt,mergedAt,closedAt; }
+          merged=$(list merged "merged:>=$since") open=$(list open "") closed=$(list closed "is:unmerged closed:>=$since")
+          rows() { jq -r --arg at "$2" 'sort_by(.[$at]) | .[] | "| [\(.title)](\(.url)) | \(.[$at][:10]) |"' <<< "$1"; }
+          n() { jq length <<< "$1"; }
+          {
+            echo "## Dependency updates since $(date -u -d "$since" '+%-d %B %Y')"
+            echo
+            if [ "$(n "$merged")$(n "$open")$(n "$closed")" = 000 ]; then echo "No dependency updates this month. Everything is up to date."; fi
+            if [ "$(n "$open")" != 0 ]; then
+              printf '\n### ⏳ Waiting for you (%s)\n\nThese were not merged automatically; each one has a mail or a report saying why.\n\n| Update | Opened |\n| --- | --- |\n' "$(n "$open")"
+              rows "$open" createdAt
+            fi
+            if [ "$(n "$merged")" != 0 ]; then
+              printf '\n### ✅ Merged and published (%s)\n\n| Update | Merged |\n| --- | --- |\n' "$(n "$merged")"
+              rows "$merged" mergedAt
+            fi
+            if [ "$(n "$closed")" != 0 ]; then
+              printf '\n### Closed without merging (%s)\n\nUsually replaced by a newer version of the same update.\n\n| Update | Closed |\n| --- | --- |\n' "$(n "$closed")"
+              rows "$closed" closedAt
+            fi
+            printf '\n[All dependency pull requests](%s/%s/pulls?q=is%%3Apr+author%%3Aapp%%2Fdependabot)\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY"
+          } > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          .github/scripts/send-mail.sh "Dependency updates: monthly report, $(date -u '+%B %Y')" report.md
