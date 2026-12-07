@@ -1,0 +1,8 @@
+{
+  "pages": "all",
+  "exclude": [],
+  "widths": [360, 768, 1440],
+  "mask": [],
+  "checks": {},
+  "ignore": []
+}

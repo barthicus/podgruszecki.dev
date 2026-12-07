@@ -1,0 +1,195 @@
+# Dependency updates: once Vercel has built the preview of a Dependabot branch (or of a branch whose name starts with
+# "update-guard"), compares it with the production deployment of the commit the branch starts from: one page per layout,
+# at a few widths, looking for changes in look, layout shift and errors. Nothing is built here, Vercel already did it.
+# A clean result on a patch or minor update, or on a GitHub Actions update of any version, merges the pull request once
+# every other check is green, and Vercel then publishes it. Anything else is mailed to the site's owner.
+# Settings: .github/update-guard.json.
+# Secrets: MERGE_TOKEN, RESEND_API_KEY, MAIL_TO. Rules: README → Dependency updates and performance.
+name: Update guard
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+  deployments: read
+  pull-requests: read
+  checks: read
+  statuses: read
+
+jobs:
+  compare:
+    # Vercel reports every deployment of every branch; which branch it is gets checked in the first step.
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.deployment.sha }}
+    steps:
+      - name: What to compare
+        id: what
+        run: |
+          branch=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/branches-where-head" --jq '[.[].name | select(startswith("dependabot/") or startswith("update-guard"))][0] // empty')
+          if [ -z "$branch" ]; then echo "Not a dependency update, nothing to compare."; exit 0; fi
+          url() { [ -z "$1" ] || gh api "repos/$GITHUB_REPOSITORY/deployments/$1/statuses" --jq '[.[] | select(.state == "success")][0].environment_url // empty'; }
+          # The old version is the production deployment of the commit the branch starts from, so that changes made on
+          # main since then don't show up as differences. The latest production deployment if that one is missing.
+          base=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$SHA" --jq .merge_base_commit.sha)
+          before=$(url "$(gh api "repos/$GITHUB_REPOSITORY/deployments?sha=$base&environment=Production" --jq '.[0].id // empty')")
+          if [ -z "$before" ]; then
+            echo "::warning::No production deployment of $base, comparing with the latest production deployment"
+            before=$(url "$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=Production&per_page=1" --jq '.[0].id')")
+          fi
+          # The pull request's title ("Bump astro from 7.3.8 to 7.4.7") names the report, the branch if there is no PR yet.
+          title=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/pulls" --jq '.[0].title // empty' 2>/dev/null)
+          echo "$branch: $before (main at ${base:0:7}) → ${{ github.event.deployment_status.environment_url }}"
+          # Merged without a person: patch and minor updates from Dependabot, and GitHub Actions of any version (they only
+          # run CI, and the pull request's own checks already run on them). A major npm one (any, in a group) waits for you.
+          # Branches named update-guard* are for testing the workflow: everything runs, but nothing is merged.
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/pulls" --jq '.[0] // empty | "\(.number) \(.user.login)"' 2>/dev/null || true)
+          types=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" --jq .commit.message | grep -o 'update-type: version-update:semver-[a-z]*' | sort -u || true)
+          # Security updates don't say; then the title does: "Bump astro from 7.3.8 to 7.4.7" (for 0.x the second number counts).
+          if [ -z "$types" ] && [[ $title =~ from\ v?([0-9]+)\.([0-9]+)[^\ ]*\ to\ v?([0-9]+)\.([0-9]+) ]]; then
+            r=("${BASH_REMATCH[@]}")
+            if [ "${r[1]}" != "${r[3]}" ] || { [ "${r[1]}" = 0 ] && [ "${r[2]}" != "${r[4]}" ]; }; then types=semver-major; else types=semver-minor; fi
+          fi
+          if [[ $branch == update-guard* ]]; then auto=test
+          elif [ "${pr#* }" != "dependabot[bot]" ]; then auto=no; why="it wasn't opened by Dependabot"
+          elif [ -z "$types" ]; then auto=no; why="Dependabot didn't say what kind of update it is"
+          elif grep -q major <<< "$types" && [[ $branch != dependabot/github_actions/* ]]; then auto=no; why="it's a major version, which can change how things work"
+          else auto=yes; fi
+          echo "Automatic merge: $auto ${why:-}"
+          [ -n "$title" ] || { [ "$auto" = test ] && title="Test run on branch $branch"; } || title=$branch
+          { echo "branch=$branch"; echo "before=$before"; echo "name=${title:-$branch}"; echo "pr=${pr%% *}"; echo "auto=$auto"; echo "why=${why:-}"; } >> "$GITHUB_OUTPUT"
+      - if: steps.what.outputs.branch
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - if: steps.what.outputs.branch
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      # Vercel shows deployments other than the production domain only after a login. The bypass secret
+      # (Vercel → project → Settings → Deployment Protection → Protection Bypass for Automation) opens them; it goes
+      # into a copy of the settings, never into the repo.
+      - name: Settings
+        id: settings
+        if: steps.what.outputs.branch
+        env:
+          BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          if [ -z "$BYPASS" ]; then echo "::error::The VERCEL_AUTOMATION_BYPASS_SECRET secret is missing, Vercel would show a login page"; exit 1; fi
+          echo "::add-mask::$BYPASS"
+          jq --arg s "$BYPASS" '.headers = {"x-vercel-protection-bypass": $s, "x-vercel-set-bypass-cookie": "true"}' \
+            .github/update-guard.json > "$RUNNER_TEMP/update-guard.json"
+          echo "config=$RUNNER_TEMP/update-guard.json" >> "$GITHUB_OUTPUT"
+      - if: steps.what.outputs.branch
+        id: guard
+        uses: barthicus/update-guard@619791c6b2c1882a0b78e50ce3cb44002c0b4393 # v0.6.3
+        with:
+          before: ${{ steps.what.outputs.before }}
+          after: ${{ github.event.deployment_status.environment_url }}
+          config: ${{ steps.settings.outputs.config }}
+          name: ${{ steps.what.outputs.name }}
+          fail-on: never
+      # Also when the update isn't merged automatically, so that the mail can say whether everything else is green.
+      - name: Wait for the other checks
+        id: checks
+        if: steps.guard.outcome == 'success'
+        env:
+          PR: ${{ steps.what.outputs.pr }}
+        run: |
+          # Lighthouse runs on pull requests only, so a test branch without one has nothing to wait for.
+          for i in $(seq 90); do
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?per_page=100" --jq '[.check_runs[] | select(.name != "compare")]')
+            statuses=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/status" --jq .statuses)
+            waiting=$(jq -n --argjson r "$runs" --argjson s "$statuses" '[$r[] | select(.status != "completed")] + [$s[] | select(.state == "pending")] | length')
+            if [ "$waiting" = 0 ] && { [ -z "$PR" ] || jq -e 'any(.[]; .name == "lighthouse")' <<< "$runs" > /dev/null; }; then break; fi
+            if [ "$i" = 90 ]; then echo "result=still running after 30 minutes" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep 20
+          done
+          failed=$(jq -rn --argjson r "$runs" --argjson s "$statuses" '[$r[] | select(.conclusion | IN("success", "skipped", "neutral") | not) | .name] + [$s[] | select(.state != "success") | .context] | join(", ")')
+          echo "Checks: $(jq -r 'map(.name + " " + .conclusion) | join(", ")' <<< "$runs")"
+          echo "result=${failed:+$failed failed}" >> "$GITHUB_OUTPUT"
+      # Dependabot may have pushed a new version of the update (or closed it) in the meantime. Then the run for the new
+      # commit takes over, and this one neither merges nor mails.
+      - name: Still the latest
+        id: latest
+        if: always() && steps.what.outputs.branch
+        env:
+          PR: ${{ steps.what.outputs.pr }}
+          BRANCH: ${{ steps.what.outputs.branch }}
+        run: |
+          if [ -n "$PR" ]; then head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq 'if .state == "open" then .head.sha else "closed" end')
+          else head=$(gh api "repos/$GITHUB_REPOSITORY/branches/$BRANCH" --jq .commit.sha 2>/dev/null || echo deleted); fi
+          if [ "$head" = "$SHA" ]; then echo "stale=" >> "$GITHUB_OUTPUT"
+          elif [ "$head" = closed ] || [ "$head" = deleted ]; then echo "stale=the pull request was closed" >> "$GITHUB_OUTPUT"
+          else echo "stale=there is a newer commit (${head:0:7})" >> "$GITHUB_OUTPUT"; fi
+      - name: Merge
+        id: merge
+        if: steps.checks.outcome == 'success' && steps.checks.outputs.result == '' && steps.what.outputs.auto != 'no' && steps.guard.outputs.status == 'ok' && steps.latest.outputs.stale == ''
+        env:
+          # A token of the site's owner, so that the merge commit has a real author: Vercel won't deploy a commit whose
+          # author GitHub can't match to an account.
+          GH_TOKEN: ${{ secrets.MERGE_TOKEN }}
+          PR: ${{ steps.what.outputs.pr }}
+          AUTO: ${{ steps.what.outputs.auto }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::error::The MERGE_TOKEN secret is missing"; exit 1; fi
+          # A test branch only checks that the token would be able to merge.
+          if [ "$AUTO" = test ]; then
+            echo "MERGE_TOKEN belongs to $(gh api user --jq .login), can write to the repo: $(gh api "repos/$GITHUB_REPOSITORY" --jq .permissions.push)"
+            gh api "repos/$GITHUB_REPOSITORY" --jq .permissions.push | grep -qx true
+            exit 0
+          fi
+          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --merge --match-head-commit "$SHA"
+      - name: Outcome
+        if: always() && steps.what.outputs.branch
+        env:
+          STATUS: ${{ steps.guard.outputs.status }}
+          GUARD: ${{ steps.guard.outcome }}
+          AUTO: ${{ steps.what.outputs.auto }}
+          WHY: ${{ steps.what.outputs.why }}
+          CHECKS: ${{ steps.checks.outputs.result }}
+          WAITED: ${{ steps.checks.outcome }}
+          STALE: ${{ steps.latest.outputs.stale }}
+          MERGED: ${{ steps.merge.outcome }}
+          NAME: ${{ steps.what.outputs.name }}
+          PR: ${{ steps.what.outputs.pr }}
+          REPORT: ${{ steps.guard.outputs.report-dir }}
+          REPORT_URL: ${{ steps.guard.outputs.report-url }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+        run: |
+          if [ -n "$STALE" ]; then
+            printf '\n**Result:** Nothing done: %s, so the run for it takes over.\n' "$STALE" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          others="every other check is green"
+          [ "$WAITED" = success ] && [ -n "$CHECKS" ] && others="another check isn't green: $CHECKS"
+          label=Next mail=yes
+          if [ "$GUARD" != success ]; then subject="Check failed"; next="The comparison couldn't finish, so nothing was merged. The log of this run says why."
+          elif [ "$STATUS" != ok ]; then subject="Review needed"; next="Look at the differences and decide whether to merge. Apart from that, $others."
+          elif [ "$AUTO" = no ]; then subject="Merge by hand"; next="The site looks the same and $others, but $WHY, so it isn't merged automatically. Read the release notes, then merge with **Create a merge commit**."
+          elif [ -n "$CHECKS" ]; then subject="Not merged"; next="The site looks the same, but $others, so the update wasn't merged."
+          elif [ "$AUTO" = test ] && [ "$MERGED" = success ]; then label=Result mail=no; next="The site looks the same. This is a test branch, so nothing was merged; a Dependabot update would have been."
+          elif [ "$MERGED" = success ]; then label=Result mail=no; next="The site looks the same and every check is green, so the update was merged automatically. Vercel is now publishing it to production."
+          else subject="Not merged"; next="The site looks the same, but the automatic merge failed. The log of this run says why."; fi
+          printf '\n**%s:** %s\n' "$label" "$next" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$mail" = yes ]; then
+            # The tool's mail version of the report, with this note and links in its <!--note--> slot.
+            pr_url=${PR:+$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/pull/$PR}
+            run_url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+            python3 - "$REPORT/mail.html" "$label" "$next" "${REPORT_URL:-$run_url}" "$pr_url" "$NAME" > mail.html <<'PY'
+          import html, os, re, sys
+          page, label, text, report, pr, name = sys.argv[1:]
+          text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(text))
+          button = lambda href, title, main: f'<a href="{href}" style="display:inline-block;margin:0 8px 6px 0;padding:7px 16px;border-radius:6px;font-weight:600;font-size:14px;text-decoration:none;{"background:#1f883d;color:#ffffff" if main else "background:#ffffff;color:#1f2328;border:1px solid #d0d7de"}">{title}</a>'
+          links = button(report, "Open the report", True) + (button(pr, "Open the pull request", False) if pr else "")
+          note = f'<div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:12px 16px;margin:0 0 18px"><b>{label}:</b> {text}<div style="margin-top:12px">{links}</div></div>'
+          body = open(page).read() if os.path.exists(page) else f'<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2328;max-width:720px"><div style="font-size:21px;font-weight:600;margin:0 0 16px">{html.escape(name)}</div><!--note--></div>'
+          print(body.replace("<!--note-->", note, 1))
+          PY
+            .github/scripts/send-mail.sh "$subject: $NAME" mail.html
+          fi

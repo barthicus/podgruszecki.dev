@@ -1,0 +1,41 @@
+# Monthly version updates, security fixes as soon as they come out (these need Dependabot alerts and security
+# updates turned on in the repo settings). Rules for merging: README → Dependency updates and performance.
+version: 2
+updates:
+  # pnpm counts as npm here. Dependabot reads pnpm-lock.yaml, so it also fixes dependencies of dependencies.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: Europe/Warsaw
+    # Skip versions younger than a week (security fixes ignore this). Dependabot may judge a group as a whole, so keep
+    # groups narrow: no "*" here.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+    groups:
+      astro:
+        patterns:
+          - astro
+          - "@astrojs/*"
+      tailwind:
+        patterns:
+          - tailwindcss
+          - "@tailwindcss/*"
+    ignore:
+      # `astro check` doesn't support TypeScript 7 yet. Drop this once it does.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: Europe/Warsaw
+    # No cooldown here: actions are used by their major tag (v7), which moves with every release, so a cooldown made
+    # Dependabot see a fresh v7 as too new and "update" v7 back to v6 (seen on the Voltiso site, December 2026).
+    groups:
+      actions:
+        patterns: ["*"]
