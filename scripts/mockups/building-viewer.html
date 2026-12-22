@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Illustration for the 3D Reconstruction Viewer entry, drawn from scratch: building, interface and labels are invented.
+     ./render.sh building-viewer 1600 1000 -->
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+body{position:relative;width:1600px;height:1000px;overflow:hidden;color:#e6f1f3;background:radial-gradient(circle at 50% 45%,#17323a 0,#0c1a21 48%,#070f14 100%)}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+.glass{position:absolute;background:rgba(9,20,26,.86);border:1px solid rgba(148,197,204,.22);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.title{left:36px;top:36px;padding:18px 24px}.title b{display:block;font-size:26px;letter-spacing:-.01em}.title span{color:#8fb0b6;font-size:18px}
+.levels{right:36px;top:36px;padding:8px;display:flex;gap:6px;font-size:19px;font-weight:600;color:#9dbbc0}
+.levels span{padding:11px 20px;border-radius:12px}.levels .on{background:#2dd4bf;color:#04221f}
+.plan{left:36px;bottom:36px;padding:18px}.plan svg{display:block}
+.mark{position:absolute;width:46px;height:46px;margin:-23px;border-radius:50%;display:grid;place-items:center;font-size:21px;font-weight:700;color:#04221f;background:#2dd4bf;border:3px solid #eafffb;box-shadow:0 0 0 9px rgba(45,212,191,.25),0 6px 18px rgba(0,0,0,.5)}
+.mark.on{background:#fbbf24;color:#2b1a00;box-shadow:0 0 0 11px rgba(251,191,36,.28),0 6px 18px rgba(0,0,0,.5)}
+.note{right:36px;bottom:36px;width:350px;padding:22px 24px}.note .row{gap:12px;font-size:22px;font-weight:700}
+.note i{width:14px;height:14px;border-radius:50%;background:#fbbf24}.note p{margin-top:8px;font-size:18px;line-height:1.45;color:#a9c4c9}
+</style></head><body>
+<canvas id="scene"></canvas>
+<div class="glass title"><b>Sample building</b><span>3D reconstruction</span></div>
+<div class="glass levels"><span class="on">Whole building</span><span>Floor 1</span><span>Ground</span></div>
+<div class="glass plan"><svg width="250" height="176" viewBox="-6 -6 250 176" fill="none" stroke="#a9c4c9" stroke-width="4" stroke-linecap="square">
+  <path d="M0 0H238V164H0V134M0 108V0M119 0V40M119 64V79" />
+  <path d="M136 104h76v25h-76zM149 104v25M162 104v25M175 104v25M188 104v25M201 104v25" stroke-width="2" stroke="#5f7f85" />
+  <path d="M205 150L112 126L166 66Z" fill="#2dd4bf" fill-opacity=".22" stroke="none" />
+  <circle cx="205" cy="150" r="8" fill="#2dd4bf" stroke="none" /><circle cx="54" cy="121" r="7" fill="#fbbf24" stroke="none" />
+</svg></div>
+<div class="glass note"><div class="row"><i></i>Marker 3</div><p>Meeting area, ground floor</p></div>
+<script src="building-scan.js"></script>
+<script>
+drawBuilding(document.getElementById('scene'))
+const marks = [[5.1, 4.35, 1.6], [9.1, 4.5, 0.9], [2.45, 1.45, 5.6], [7.9, 2.6, 5.3]]
+marks.forEach((p, i) => {
+  const [x, y] = project(p, 1600, 1000)
+  document.body.insertAdjacentHTML('beforeend', `<span class="mark${i === 2 ? ' on' : ''}" style="left:${x}px;top:${y}px">${i + 1}</span>`)
+})
+</script>
+</body></html>

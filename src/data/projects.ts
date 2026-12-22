@@ -1,5 +1,6 @@
 import type { ImageMetadata } from 'astro'
 
+import buildingViewer from '@/assets/projects/building-viewer.png'
 import cfgConstruction from '@/assets/projects/cfg/configurator-garage-construction.png'
 import cfgGates from '@/assets/projects/cfg/configurator-garage-gates.png'
 import cfgPdf from '@/assets/projects/cfg/configurator-garage-PDF.png'
@@ -9,7 +10,6 @@ import cfgMobile from '@/assets/projects/cfg/configurator-mobile.png'
 import covidpass from '@/assets/projects/covidpass.png'
 import painTracker from '@/assets/projects/painTracker.png'
 import portfolio from '@/assets/projects/portfolio.png'
-import reconstructionViewer from '@/assets/projects/reconstructionViewerImg.png'
 import rpMap from '@/assets/projects/rp/routes-planner-map.png'
 import rpOrder from '@/assets/projects/rp/routes-planner-order.png'
 import rpPdf from '@/assets/projects/rp/routes-planner-pdf.png'
@@ -49,6 +49,8 @@ export type Project = {
   link?: string
   tags: string[]
   image?: ImageMetadata
+  /** The image is a drawing, not a screenshot (changes its alt text) */
+  illustration?: boolean
   gallery?: Shot[]
   /** Looping muted video shown instead of the main image (files in /public) */
   video?: { mp4: string; webm: string; poster: string }
@@ -251,7 +253,8 @@ const allProjects: Project[] = [
       'React and Three.js app for exploring a 3D building model with virtual markers, hosted on AWS S3 + CloudFront with a Material UI interface.'
     ],
     tags: ['React', 'Three.js', 'AWS', 'Material UI'],
-    image: reconstructionViewer
+    image: buildingViewer,
+    illustration: true
   },
   {
     slug: 'taurustal',
