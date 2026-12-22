@@ -26,6 +26,7 @@ export const ui = {
     opensInNewTab: '(opens in a new tab)',
     animationOf: (title: string) => `Animation of ${title}`,
     screenshotOf: (title: string) => `Screenshot of ${title}`,
+    illustrationOf: (title: string) => `Illustration: ${title}`,
     anonymisedShort: 'Screens anonymised for client confidentiality.',
     anonymisedTitle: 'Anonymised screens.',
     anonymisedText:
@@ -90,6 +91,7 @@ export const ui = {
     opensInNewTab: '(otwiera się w nowej karcie)',
     animationOf: (title: string) => `Animacja: ${title}`,
     screenshotOf: (title: string) => `Zrzut ekranu: ${title}`,
+    illustrationOf: (title: string) => `Ilustracja: ${title}`,
     anonymisedShort: 'Ekrany zanonimizowane ze względu na poufność danych klientów.',
     anonymisedTitle: 'Ekrany zanonimizowane.',
     anonymisedText:

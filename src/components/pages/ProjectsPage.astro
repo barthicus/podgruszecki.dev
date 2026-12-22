@@ -143,7 +143,7 @@ const jsonLd = [
             {p.image && (
               <Image
                 src={p.image}
-                alt={t.screenshotOf(p.title)}
+                alt={p.illustration ? t.illustrationOf(p.title) : t.screenshotOf(p.title)}
                 widths={[400, 640]}
                 sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw"
                 class="aspect-[16/10] w-full border-b border-line object-cover object-top"
