@@ -214,6 +214,14 @@ export const projectsPl: Record<string, ProjectPl> = {
       'Strona Voltiso na telefonie'
     ]
   },
+  'update-guard': {
+    industry: 'Open source',
+    summary: 'Narzędzie wiersza poleceń i GitHub Action, które porównuje stronę przed aktualizacją zależności i po niej i opisuje prostym językiem, co się zmieniło.',
+    description: [
+      'Narzędzie wiersza poleceń i GitHub Action do porównywania strony przed aktualizacją zależności i po niej. Otwiera podstrony w Chrome w kilku szerokościach ekranu i raportuje, co się zmieniło, ze zdjęciami przed i po.',
+      'Na tym portfolio sprawdza aktualizacje zależności: mniejsze, które niczego na stronie nie zmieniają, są łączone automatycznie.'
+    ]
+  },
   portfolio: {
     title: 'To portfolio',
     industry: 'Projekt własny',

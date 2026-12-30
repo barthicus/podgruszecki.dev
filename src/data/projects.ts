@@ -22,6 +22,7 @@ import tradeshowHome from '@/assets/projects/tradeshow/tradeshow-home.png'
 import tradeshowMobile from '@/assets/projects/tradeshow/tradeshow-mobile.png'
 import telePatient from '@/assets/projects/tele/telehealth-patient.png'
 import teleDashboard from '@/assets/projects/tele/telehealth-dashboard.png'
+import updateGuard from '@/assets/projects/update-guard.png'
 import voltisoContact from '@/assets/projects/voltiso/voltiso-contact.png'
 import voltisoHero from '@/assets/projects/voltiso/voltiso-hero.png'
 import voltisoMobile from '@/assets/projects/voltiso/voltiso-mobile.png'
@@ -192,6 +193,20 @@ const allProjects: Project[] = [
     ],
     featured: true,
     selected: true
+  },
+  {
+    slug: 'update-guard',
+    title: 'update-guard',
+    date: '2026-12',
+    industry: 'Open source',
+    summary: 'Command-line tool and GitHub Action that compares a site before and after a dependency update and says in plain English what changed.',
+    description: [
+      'A command-line tool and GitHub Action that compares a site before and after a dependency update. It opens the pages in Chrome at several screen widths and reports what changed, with before and after pictures.',
+      'On this portfolio it checks dependency updates: minor ones that change nothing on the site are merged automatically.'
+    ],
+    link: 'https://github.com/barthicus/update-guard',
+    tags: ['Node.js', 'Playwright', 'GitHub Actions'],
+    image: updateGuard
   },
   {
     slug: 'portfolio',
