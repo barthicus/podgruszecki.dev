@@ -1,0 +1,24 @@
+---
+// Opens a screen in the shared lightbox. Buttons with the same group can be paged through there.
+import { getImage } from 'astro:assets'
+
+import type { Shot } from '@/data/projects'
+import { useTranslations, type Lang } from '@/i18n'
+
+type Props = { shot: Shot; group: string; index: number; lang: Lang; class?: string }
+const { shot, group, index, lang, class: className } = Astro.props
+const t = useTranslations(lang)
+const full = await getImage({ src: shot.src, width: Math.min(shot.src.width, 1800), format: 'webp' })
+---
+
+<button
+  type="button"
+  class:list={['group block cursor-zoom-in overflow-hidden', className]}
+  data-lightbox={group}
+  data-index={index}
+  data-full={full.src}
+  data-alt={shot.alt}
+  aria-label={t.enlarge(shot.alt)}
+>
+  <slot />
+</button>

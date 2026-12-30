@@ -29,11 +29,31 @@ import voltisoMobile from '@/assets/projects/voltiso/voltiso-mobile.png'
 import voltisoServices from '@/assets/projects/voltiso/voltiso-services.png'
 import voltisoWhy from '@/assets/projects/voltiso/voltiso-why.png'
 import voltisoWork from '@/assets/projects/voltiso/voltiso-work.png'
-import ytWithoutSpoilers from '@/assets/projects/yt.png'
 import type { Lang } from '@/i18n'
 import { projectsPl } from '@/i18n/pl'
 
 export type Shot = { src: ImageMetadata; alt: string }
+
+export type CoverArtName =
+  | 'route'
+  | 'garage'
+  | 'studio'
+  | 'compare'
+  | 'portfolio'
+  | 'ticket'
+  | 'pulse'
+  | 'building'
+  | 'garagePlain'
+
+/** Thumbnail drawn in code, see ProjectCover.astro. Keep both texts short: they are set large. */
+export type Cover = {
+  /** "\n" breaks the line */
+  title: string
+  note: string
+  art: CoverArtName
+  /** Accent colour */
+  color: string
+}
 
 export type Project = {
   slug: string
@@ -49,11 +69,11 @@ export type Project = {
   description: string[]
   link?: string
   tags: string[]
-  image?: ImageMetadata
-  /** The image is a drawing, not a screenshot (changes its alt text) */
-  illustration?: boolean
+  /** Thumbnail; needed for selected projects and for those that are not featured */
+  cover?: Cover
+  /** Screens, shown only in the project's details and enlarged on click */
   gallery?: Shot[]
-  /** Looping muted video shown instead of the main image (files in /public) */
+  /** Looping muted video shown as the first gallery item (files in /public) */
   video?: { mp4: string; webm: string; poster: string }
   /** Screens are re-created with fictional data and branding */
   anonymised?: boolean
@@ -78,7 +98,7 @@ const allProjects: Project[] = [
       'Used every day by 11 companies, with around 50,000 orders processed so far. A multi-tenant SaaS version is in development.'
     ],
     tags: ['Vue.js', 'Symfony', 'API Platform', 'MySQL / PostgreSQL', 'Mapbox', 'Full-stack'],
-    image: rpMap,
+    cover: { title: 'Routes\nPlanner', note: 'Orders and delivery routes', art: 'route', color: '#34d399' },
     gallery: [
       { src: rpMap, alt: 'Routes Planner: orders list next to a map with order markers' },
       { src: rpOrder, alt: 'Routes Planner: order details with customer, product, payment, route and history' },
@@ -106,7 +126,7 @@ const allProjects: Project[] = [
     ],
     link: 'https://konfigurator-robstal.bluepear.pl',
     tags: ['React', 'Three.js'],
-    image: cfgGarage,
+    cover: { title: 'Configurator', note: 'Garages and kennels in 3D', art: 'garage', color: '#fb923c' },
     video: {
       mp4: '/media/configurator-3d.mp4',
       webm: '/media/configurator-3d.webm',
@@ -137,7 +157,6 @@ const allProjects: Project[] = [
       'Launched just before the COVID-19 pandemic and used every day by around 30 doctors. So far it has handled nearly 6,000 patients and 6,500 consultations.'
     ],
     tags: ['Next.js', 'Firebase', 'Twilio Video & Chat', 'Stripe', 'TypeScript'],
-    image: teleDashboard,
     gallery: [
       { src: teleDashboard, alt: 'Telehealth platform: admin dashboard with consultations and patients' },
       { src: telePatient, alt: 'Telehealth platform: patient profile with consultations, imaging studies, payments and documents' }
@@ -159,7 +178,6 @@ const allProjects: Project[] = [
       'Runs about 15 trade shows a year, including 3 large ones with around 1,000 users over three days. I lead development, and two other developers help with selected parts.'
     ],
     tags: ['Next.js', 'Expo', 'Firebase', 'Salesforce', 'SendGrid', 'Sentry'],
-    image: tradeshowHome,
     gallery: [
       { src: tradeshowHome, alt: 'Trade show platform: active and upcoming trade shows with featured product demos' },
       { src: tradeshowDashboard, alt: 'Trade show platform: back-office dashboard with demos, meetings, leads and reports' },
@@ -182,7 +200,7 @@ const allProjects: Project[] = [
     ],
     link: 'https://voltiso.com',
     tags: ['Astro', 'TypeScript', 'CSS', 'Vercel', 'Cloudflare Turnstile'],
-    image: voltisoHero,
+    cover: { title: 'Voltiso', note: 'Software studio website', art: 'studio', color: '#a78bfa' },
     gallery: [
       { src: voltisoHero, alt: 'Voltiso website: hero with the headline "Your product team, faster with AI"' },
       { src: voltisoWork, alt: 'Voltiso website: selected work with case study cards' },
@@ -206,7 +224,8 @@ const allProjects: Project[] = [
     ],
     link: 'https://github.com/barthicus/update-guard',
     tags: ['Node.js', 'Playwright', 'GitHub Actions'],
-    image: updateGuard
+    cover: { title: 'update-guard', note: 'Safe dependency updates', art: 'compare', color: '#facc15' },
+    gallery: [{ src: updateGuard, alt: 'update-guard: report with before and after pictures of each difference' }]
   },
   {
     slug: 'portfolio',
@@ -220,20 +239,8 @@ const allProjects: Project[] = [
     ],
     link: 'https://podgruszecki.dev',
     tags: ['Astro', 'TypeScript', 'Tailwind CSS'],
-    image: portfolio
-  },
-  {
-    slug: 'yt-without-spoilers',
-    title: 'YT without spoilers',
-    date: '2023-05',
-    industry: 'Side project',
-    summary: 'Watch YouTube videos without the progress bar and other spoiler-prone controls.',
-    description: [
-      'A small web app that plays YouTube videos without player controls. Handy for sports or esports replays, where the progress bar gives away the ending.'
-    ],
-    link: 'https://yt-without-spoilers.vercel.app',
-    tags: ['Next.js', 'TypeScript', 'Tailwind CSS'],
-    image: ytWithoutSpoilers
+    cover: { title: 'Portfolio', note: 'podgruszecki.dev', art: 'portfolio', color: '#2dd4bf' },
+    gallery: [{ src: portfolio, alt: 'This portfolio: home page' }]
   },
   {
     slug: 'covid-entrance-ticket',
@@ -243,7 +250,8 @@ const allProjects: Project[] = [
     summary: 'Entrance ticket generator for a healthcare facility during the COVID-19 pandemic.',
     description: ['Next.js and TypeScript web app with Firebase authentication and database.'],
     tags: ['Next.js', 'TypeScript', 'Firebase', 'Material UI'],
-    image: covidpass
+    cover: { title: 'Covid Ticket', note: 'Clinic entrance tickets', art: 'ticket', color: '#38bdf8' },
+    gallery: [{ src: covidpass, alt: 'Covid Entrance Ticket: survey filled in on behalf of a patient' }]
   },
   {
     slug: 'pain-tracker',
@@ -256,7 +264,8 @@ const allProjects: Project[] = [
       'Expo mobile app with AWS Cognito, React + Material UI dashboard, AWS S3 for images and AWS Lambda for emailed reports.'
     ],
     tags: ['Expo', 'React', 'AWS', 'Material UI'],
-    image: painTracker
+    cover: { title: 'Pain\nTracker', note: 'Symptom diary', art: 'pulse', color: '#60a5fa' },
+    gallery: [{ src: painTracker, alt: 'Pain Tracker: mobile app screens' }]
   },
   {
     slug: '3d-reconstruction-viewer',
@@ -268,8 +277,8 @@ const allProjects: Project[] = [
       'React and Three.js app for exploring a 3D building model with virtual markers, hosted on AWS S3 + CloudFront with a Material UI interface.'
     ],
     tags: ['React', 'Three.js', 'AWS', 'Material UI'],
-    image: buildingViewer,
-    illustration: true
+    cover: { title: '3D Viewer', note: 'Building reconstruction', art: 'building', color: '#22d3ee' },
+    gallery: [{ src: buildingViewer, alt: 'Illustration: 3D Reconstruction Viewer with a sample building' }]
   },
   {
     slug: 'taurustal',
@@ -282,7 +291,8 @@ const allProjects: Project[] = [
     ],
     link: 'https://pl.taurustal.com',
     tags: ['Vue.js', 'Three.js', 'WordPress'],
-    image: taurustal
+    cover: { title: 'Taurustal', note: '3D configurator', art: 'garagePlain', color: '#f87171' },
+    gallery: [{ src: taurustal, alt: 'Taurustal website with the garage configurator in the menu' }]
   }
 ]
 
@@ -307,6 +317,7 @@ const localise = (p: Project, lang: Lang): Project => {
     impact: pl.impact ?? p.impact,
     description: pl.description,
     tags: pl.tags ?? p.tags,
+    cover: p.cover && { ...p.cover, ...pl.cover },
     gallery: p.gallery?.map((shot, i) => ({ ...shot, alt: pl.galleryAlts?.[i] ?? shot.alt }))
   }
 }

@@ -21,7 +21,7 @@ export const GET: APIRoute = () => {
     '## Pages',
     '',
     `- [Home (EN)](${site}/): overview, selected work, services, experience, skills, contact`,
-    `- [Projects (EN)](${site}/projects): case studies and archive`,
+    `- [Projects (EN)](${site}/projects): case studies and smaller projects`,
     `- [CV (EN, HTML)](${site}/cv) and [CV (EN, PDF)](${site}${profile.cvPdf})`,
     `- [Strona główna (PL)](${site}/pl), [Projekty (PL)](${site}/pl/projects), [CV (PL)](${site}/pl/cv)`,
     '',

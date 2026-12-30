@@ -13,6 +13,7 @@ const t = useTranslations(Astro.props.lang)
 >
   <figure class="flex h-[100dvh] w-[100vw] flex-col items-center justify-center gap-3 p-4 sm:p-10">
     <img class="max-h-[85dvh] max-w-full rounded-lg object-contain shadow-2xl" alt="" />
+    <video class="max-h-[85dvh] w-full max-w-[1256px] rounded-lg object-contain shadow-2xl" controls muted loop playsinline hidden></video>
     <figcaption class="text-center text-sm text-slate-300"></figcaption>
   </figure>
   <button data-lb="close" class="absolute top-4 right-4 rounded-full bg-white/10 p-3 text-white hover:bg-white/20" aria-label={t.close}>✕</button>
@@ -23,6 +24,7 @@ const t = useTranslations(Astro.props.lang)
 <script>
   const dialog = document.getElementById('lightbox') as HTMLDialogElement
   const img = dialog.querySelector('img')!
+  const video = dialog.querySelector('video')!
   const caption = dialog.querySelector('figcaption')!
   let group: HTMLElement[] = []
   let index = 0
@@ -30,8 +32,19 @@ const t = useTranslations(Astro.props.lang)
   const show = (i: number) => {
     index = (i + group.length) % group.length
     const el = group[index]!
-    img.src = el.dataset.full!
-    img.alt = el.dataset.alt!
+    const isVideo = Boolean(el.dataset.video)
+    img.hidden = isVideo
+    video.hidden = !isVideo
+    video.pause()
+    if (isVideo) {
+      video.src = el.dataset.video!
+      video.poster = el.dataset.full!
+      video.setAttribute('aria-label', el.dataset.alt!)
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) video.play().catch(() => {})
+    } else {
+      img.src = el.dataset.full!
+      img.alt = el.dataset.alt!
+    }
     caption.textContent = `${el.dataset.alt} (${index + 1}/${group.length})`
     const multi = group.length > 1
     dialog.querySelectorAll<HTMLElement>('[data-lb=prev],[data-lb=next]').forEach(b => (b.hidden = !multi))
@@ -55,7 +68,11 @@ const t = useTranslations(Astro.props.lang)
     else if (action === 'close' || e.target === dialog || (e.target as HTMLElement).tagName === 'FIGURE') dialog.close()
   })
 
+  dialog.addEventListener('close', () => video.pause())
+
   dialog.addEventListener('keydown', e => {
+    // Arrows seek when the video's own controls have focus
+    if (e.target === video) return
     if (e.key === 'ArrowLeft') show(index - 1)
     if (e.key === 'ArrowRight') show(index + 1)
   })
