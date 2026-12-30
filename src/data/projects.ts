@@ -43,7 +43,7 @@ export type CoverArtName =
   | 'ticket'
   | 'pulse'
   | 'building'
-  | 'garagePlain'
+  | 'taurus'
 
 /** Thumbnail drawn in code, see ProjectCover.astro. Keep both texts short: they are set large. */
 export type Cover = {
@@ -291,7 +291,7 @@ const allProjects: Project[] = [
     ],
     link: 'https://pl.taurustal.com',
     tags: ['Vue.js', 'Three.js', 'WordPress'],
-    cover: { title: 'Taurustal', note: '3D configurator', art: 'garagePlain', color: '#f87171' },
+    cover: { title: 'Taurustal', note: '3D configurator', art: 'taurus', color: '#f87171' },
     gallery: [{ src: taurustal, alt: 'Taurustal website with the garage configurator in the menu' }]
   }
 ]
