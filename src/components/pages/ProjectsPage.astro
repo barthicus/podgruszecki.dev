@@ -1,11 +1,11 @@
 ---
-import { Image } from 'astro:assets'
-
 import Footer from '@/components/Footer.astro'
 import Gallery from '@/components/Gallery.astro'
 import Lightbox from '@/components/Lightbox.astro'
 import Header from '@/components/Header.astro'
 import Icon from '@/components/Icon.astro'
+import ProjectCover from '@/components/ProjectCover.astro'
+import ZoomButton from '@/components/ZoomButton.astro'
 import { getProfile } from '@/data/profile'
 import { getFeaturedProjects, getProjects, projectPeriod } from '@/data/projects'
 import { localePath, useTranslations, type Lang } from '@/i18n'
@@ -17,7 +17,7 @@ const t = useTranslations(lang)
 const profile = getProfile(lang)
 const projects = getProjects(lang)
 const featuredProjects = getFeaturedProjects(lang)
-const archive = projects.filter(p => !p.featured)
+const smaller = projects.filter(p => !p.featured)
 const pageUrl = new URL(localePath(lang, '/projects'), Astro.site).href
 const jsonLd = [
   {
@@ -37,7 +37,7 @@ const jsonLd = [
     about: { '@id': `${profile.site}/#person` },
     mainEntity: {
       '@type': 'ItemList',
-      itemListElement: [...featuredProjects, ...archive].map((p, i) => ({
+      itemListElement: [...featuredProjects, ...smaller].map((p, i) => ({
         '@type': 'ListItem',
         position: i + 1,
         item: {
@@ -75,7 +75,7 @@ const jsonLd = [
         <p class="hidden text-xs font-semibold tracking-wider text-muted uppercase xl:block">{t.onThisPage}</p>
         <ol class="flex gap-1 overflow-x-auto text-sm whitespace-nowrap xl:mt-3 xl:flex-col xl:border-l xl:border-line xl:whitespace-normal">
           {
-            [...featuredProjects.map(p => ({ id: p.slug, label: p.title })), { id: 'archive', label: t.archive }].map(item => (
+            [...featuredProjects.map(p => ({ id: p.slug, label: p.title })), { id: 'smaller-projects', label: t.smallerProjects }].map(item => (
               <li>
                 <a
                   href={`#${item.id}`}
@@ -135,19 +135,18 @@ const jsonLd = [
       }
     </div>
 
-    <h2 id="archive" class="section-title mt-20 scroll-mt-28">{t.archive}</h2>
+    <h2 id="smaller-projects" class="section-title mt-20 scroll-mt-28">{t.smallerProjects}</h2>
     <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {
-        archive.map(p => (
+        smaller.map(p => (
           <article id={p.slug} class="flex scroll-mt-28 flex-col overflow-hidden rounded-xl border border-line bg-surface/60">
-            {p.image && (
-              <Image
-                src={p.image}
-                alt={p.illustration ? t.illustrationOf(p.title) : t.screenshotOf(p.title)}
-                widths={[400, 640]}
-                sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw"
-                class="aspect-[16/10] w-full border-b border-line object-cover object-top"
-              />
+            {p.cover && p.gallery?.[0] && (
+              <ZoomButton shot={p.gallery[0]} group={p.slug} index={0} lang={lang} class="relative border-b border-line">
+                <ProjectCover cover={p.cover} />
+                <span class="absolute top-3 left-3 rounded-full bg-slate-950/70 p-2 text-white transition-colors group-hover:bg-accent group-hover:text-slate-950">
+                  <Icon name="zoom" class="size-4" />
+                </span>
+              </ZoomButton>
             )}
             <div class="flex flex-1 flex-col p-5">
               <p class="text-xs font-semibold tracking-wider uppercase">

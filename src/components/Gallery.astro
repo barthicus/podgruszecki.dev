@@ -1,6 +1,7 @@
 ---
-import { getImage, Image } from 'astro:assets'
+import { Image } from 'astro:assets'
 
+import ZoomButton from '@/components/ZoomButton.astro'
 import type { Project } from '@/data/projects'
 import { useTranslations, type Lang } from '@/i18n'
 
@@ -8,45 +9,77 @@ type Props = { project: Project; lang: Lang }
 const { project, lang } = Astro.props
 const t = useTranslations(lang)
 const shots = project.gallery ?? []
-const full = await Promise.all(shots.map(s => getImage({ src: s.src, width: Math.min(s.src.width, 1800), format: 'webp' })))
+const { video } = project
 
-// Few screenshots: equal tiles side by side. Many (configurator): video on top, compact thumbnail strip below.
-const compact = Boolean(project.video) || shots.length > 3
+// Few screenshots: equal tiles side by side. Many: compact thumbnail strip.
+// With a video (configurator): a large animated tile and the screenshots next to it.
+const compact = Boolean(video) || shots.length > 3
+const columns = video
+  ? 'grid-cols-3 sm:grid-cols-5'
+  : compact
+    ? 'grid-cols-3 sm:grid-cols-6'
+    : shots.length === 3
+      ? 'sm:grid-cols-3'
+      : 'sm:grid-cols-2'
+const tile = 'rounded-lg border border-line bg-white'
 ---
 
-<div class="space-y-3">
+<div class:list={['grid gap-3', columns]}>
   {
-    project.video && (
-      <video class="w-full rounded-xl border border-line" controls muted loop playsinline preload="none" poster={project.video.poster}>
-        <source src={project.video.webm} type="video/webm" />
-        <source src={project.video.mp4} type="video/mp4" />
-      </video>
+    video && (
+      <button
+        type="button"
+        class:list={['group col-span-3 block cursor-zoom-in overflow-hidden sm:col-span-2 sm:row-span-2', tile]}
+        data-lightbox={project.slug}
+        data-index={0}
+        data-full={video.poster}
+        data-video={video.mp4}
+        data-alt={t.animationOf(project.title)}
+        aria-label={t.enlarge(t.animationOf(project.title))}
+      >
+        <video
+          class="aspect-[1256/664] h-full w-full object-cover sm:aspect-auto"
+          muted
+          loop
+          playsinline
+          preload="none"
+          poster={video.poster}
+          data-autoplay-visible
+        >
+          <source src={video.webm} type="video/webm" />
+          <source src={video.mp4} type="video/mp4" />
+        </video>
+      </button>
     )
   }
-  <div class:list={['grid gap-3', compact ? 'grid-cols-3 sm:grid-cols-6' : shots.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2']}>
-    {
-      shots.map((shot, i) => (
-        <button
-          type="button"
-          class="group block cursor-zoom-in overflow-hidden rounded-lg border border-line bg-white"
-          data-lightbox={project.slug}
-          data-index={i}
-          data-full={full[i]!.src}
-          data-alt={shot.alt}
-          aria-label={t.enlarge(shot.alt)}
-        >
-          <Image
-            src={shot.src}
-            alt={shot.alt}
-            widths={compact ? [240, 400] : [480, 800, 1100]}
-            sizes={compact ? '(min-width: 640px) 160px, 33vw' : '(min-width: 1280px) 520px, (min-width: 640px) 50vw, 100vw'}
-            class:list={[
-              'w-full object-cover object-left-top transition duration-300 group-hover:scale-[1.03]',
-              compact ? 'aspect-[4/3]' : 'aspect-[16/10]'
-            ]}
-          />
-        </button>
-      ))
-    }
-  </div>
+  {
+    shots.map((shot, i) => (
+      <ZoomButton shot={shot} group={project.slug} index={video ? i + 1 : i} lang={lang} class={tile}>
+        <Image
+          src={shot.src}
+          alt={shot.alt}
+          widths={compact ? [240, 400] : [480, 800, 1100]}
+          sizes={compact ? '(min-width: 640px) 160px, 33vw' : '(min-width: 1280px) 520px, (min-width: 640px) 50vw, 100vw'}
+          class:list={[
+            'w-full object-cover object-left-top transition duration-300 group-hover:scale-[1.03]',
+            compact ? 'aspect-[4/3]' : 'aspect-[16/10]'
+          ]}
+        />
+      </ZoomButton>
+    ))
+  }
 </div>
+
+<script>
+  // Play looping videos only while visible (saves data and CPU)
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        const v = target as HTMLVideoElement
+        if (isIntersecting) v.play().catch(() => {})
+        else v.pause()
+      }
+    })
+    document.querySelectorAll<HTMLVideoElement>('video[data-autoplay-visible]').forEach(v => io.observe(v))
+  }
+</script>

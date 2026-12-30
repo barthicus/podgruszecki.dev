@@ -118,11 +118,13 @@ type ProjectPl = {
   impact?: string
   description: string[]
   galleryAlts?: string[]
+  cover?: { title?: string; note?: string }
   tags?: string[]
 }
 
 export const projectsPl: Record<string, ProjectPl> = {
   'routes-planner': {
+    cover: { note: 'Zamówienia i trasy dostaw' },
     period: 'od 2012',
     industry: 'Produkcja · własny produkt',
     summary:
@@ -143,6 +145,7 @@ export const projectsPl: Record<string, ProjectPl> = {
     ]
   },
   '3d-configurator': {
+    cover: { title: 'Konfigurator', note: 'Garaże i kojce w 3D' },
     title: 'Konfigurator 3D garaży i kojców',
     period: 'od 2017',
     industry: 'Branża stalowa · e-commerce',
@@ -196,6 +199,7 @@ export const projectsPl: Record<string, ProjectPl> = {
     ]
   },
   'voltiso-website': {
+    cover: { note: 'Strona software house’u' },
     title: 'Strona Voltiso',
     industry: 'Software house · strona firmowa',
     summary:
@@ -214,7 +218,18 @@ export const projectsPl: Record<string, ProjectPl> = {
       'Strona Voltiso na telefonie'
     ]
   },
+  'update-guard': {
+    cover: { note: 'Bezpieczne aktualizacje' },
+    galleryAlts: ['update-guard: raport ze zdjęciami przed i po dla każdej różnicy'],
+    industry: 'Open source',
+    summary: 'Narzędzie wiersza poleceń i GitHub Action, które porównuje stronę przed aktualizacją zależności i po niej i opisuje prostym językiem, co się zmieniło.',
+    description: [
+      'Narzędzie wiersza poleceń i GitHub Action do porównywania strony przed aktualizacją zależności i po niej. Otwiera podstrony w Chrome w kilku szerokościach ekranu i raportuje, co się zmieniło, ze zdjęciami przed i po.',
+      'Na tym portfolio sprawdza aktualizacje zależności: mniejsze, które niczego na stronie nie zmieniają, są łączone automatycznie.'
+    ]
+  },
   portfolio: {
+    galleryAlts: ['To portfolio: strona główna'],
     title: 'To portfolio',
     industry: 'Projekt własny',
     summary: 'Statyczna strona w Astro bez frameworka po stronie przeglądarki, z generowanym CV i pełnym SEO.',
@@ -223,20 +238,20 @@ export const projectsPl: Record<string, ProjectPl> = {
       'CV powstaje z tych samych danych co strona i jest eksportowane do PDF podczas budowania.'
     ]
   },
-  'yt-without-spoilers': {
-    industry: 'Projekt poboczny',
-    summary: 'Oglądanie filmów z YouTube bez paska postępu i innych elementów zdradzających zakończenie.',
+  'covid-entry-screening': {
+    cover: { title: 'Kontrola\nwstępu', note: 'Ankieta COVID-19' },
+    galleryAlts: ['Kontrola wstępu COVID-19: ankieta wypełniana w imieniu pacjenta'],
+    title: 'Kontrola wstępu COVID-19',
+    industry: 'Medycyna',
+    summary: 'Aplikacja z ankietą zdrowotną, która w czasie pandemii COVID-19 pomagała placówce medycznej decydować, kogo wpuścić.',
     description: [
-      'Mała aplikacja, która odtwarza filmy z YouTube bez kontrolek odtwarzacza. Przydaje się przy powtórkach meczów i transmisji e-sportowych, gdzie pasek postępu zdradza wynik.'
+      'Pracownicy i pacjenci wypełniali ankietę o objawach, a placówka na jej podstawie decydowała, czy mogą wejść na jej teren. Zapisane ankiety były podkładką prawną dla każdej takiej decyzji.',
+      'Aplikacja w Next.js i TypeScript z uwierzytelnianiem i bazą danych Firebase.'
     ]
   },
-  'covid-entrance-ticket': {
-    title: 'Bilet wstępu COVID',
-    industry: 'Medycyna',
-    summary: 'Generator biletów wstępu dla placówki medycznej w czasie pandemii COVID-19.',
-    description: ['Aplikacja w Next.js i TypeScript z uwierzytelnianiem i bazą danych Firebase.']
-  },
   'pain-tracker': {
+    cover: { note: 'Dziennik objawów' },
+    galleryAlts: ['Pain Tracker: ekrany aplikacji mobilnej'],
     industry: 'Medycyna',
     summary: 'Śledzenie objawów pacjentów: aplikacja mobilna dla pacjentów i panel webowy dla lekarzy.',
     description: [
@@ -245,6 +260,8 @@ export const projectsPl: Record<string, ProjectPl> = {
     ]
   },
   '3d-reconstruction-viewer': {
+    cover: { title: 'Podgląd 3D', note: 'Rekonstrukcja budynku' },
+    galleryAlts: ['Ilustracja: przeglądarka rekonstrukcji 3D z przykładowym budynkiem'],
     title: 'Przeglądarka rekonstrukcji 3D',
     industry: 'Budownictwo',
     summary: 'Przeglądarka do poruszania się po rekonstrukcji 3D budynku.',
@@ -253,6 +270,8 @@ export const projectsPl: Record<string, ProjectPl> = {
     ]
   },
   taurustal: {
+    cover: { note: 'Konfigurator 3D' },
+    galleryAlts: ['Strona Taurustal z konfiguratorem garaży w menu'],
     title: 'Konfigurator 3D Taurustal',
     industry: 'Branża stalowa',
     summary: 'Mój pierwszy konfigurator garaży 3D: Vue.js i Three.js, z panelem cen w WordPressie.',
