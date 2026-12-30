@@ -58,7 +58,7 @@ const rich = (text: string) =>
   <main id="main" class="cv-page">
     <header class="cv-header">
       <div>
-        <h1>{profile.name}<span class="dot">.</span></h1>
+        <h1>{profile.name}<span class="dot" aria-hidden="true"></span></h1>
         <p class="cv-role">{profile.role}</p>
       </div>
       <ul class="cv-contact">
@@ -98,7 +98,7 @@ const rich = (text: string) =>
                         {e.url ? <a href={e.url}>{e.company}</a> : e.company}
                         <span class="type"> ({[e.role, e.type].filter(Boolean).join(' · ')})</span>
                       </h4>
-                      {(e.end || e.start !== job.start) && <span class="period">{formatPeriod(e)}</span>}
+                      <span class="period">{formatPeriod(e)}</span>
                     </div>
                     <ul>
                       {e.bullets.map(b => (
@@ -234,8 +234,13 @@ const rich = (text: string) =>
     color: #0f172a;
     line-height: 1.1;
   }
+  /* Drawn, not typed: a real full stop ends up in the name when an ATS reads the PDF */
   .cv-header .dot {
-    color: #14b8a6;
+    display: inline-block;
+    width: 0.16em;
+    height: 0.16em;
+    margin-left: 0.06em;
+    background: #14b8a6;
   }
   .cv-role {
     margin-top: 4px;
@@ -332,6 +337,7 @@ const rich = (text: string) =>
     margin-top: 4px;
   }
   .cv-skills div {
+    break-inside: avoid;
     margin-top: 2px;
   }
   .cv-skills dt {

@@ -1,7 +1,7 @@
 // /llms.txt – plain-text summary for AI assistants and crawlers (https://llmstxt.org), generated from site data
 import type { APIRoute } from 'astro'
 
-import { getJobs } from '@/data/experience'
+import { formatPeriod, getJobs } from '@/data/experience'
 import { getProfile, getServices, getSkills } from '@/data/profile'
 import { getProjects } from '@/data/projects'
 
@@ -38,8 +38,8 @@ export const GET: APIRoute = () => {
     '## Experience',
     '',
     ...jobs.flatMap(j => [
-      `- ${j.role}, ${j.company} (${j.end ? `${j.start}-${j.end}` : `since ${j.start}`}): ${j.summary}`,
-      ...(j.engagements ?? []).map(e => `  - ${e.company} (${e.end ? `${e.start}-${e.end}` : `since ${e.start}`}): ${e.summary}`)
+      `- ${j.role}, ${j.company} (${formatPeriod(j)}): ${j.summary}`,
+      ...(j.engagements ?? []).map(e => `  - ${e.company} (${formatPeriod(e)}): ${e.summary}`)
     ]),
     '',
     '## Skills',

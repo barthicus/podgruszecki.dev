@@ -38,15 +38,15 @@ export const highlights = [
 export const skills: { group: string; items: string[] }[] = [
   {
     group: 'Frontend & mobile',
-    items: ['TypeScript', 'React', 'TanStack Start', 'Next.js', 'Vue.js', 'Tailwind CSS', 'React Native / Expo', 'Three.js']
+    items: ['TypeScript', 'JavaScript', 'React', 'TanStack Start', 'Next.js', 'Vue.js', 'Tailwind CSS', 'React Native / Expo', 'Three.js']
   },
   {
     group: 'Backend & platforms',
-    items: ['Node.js', 'Firebase', 'PostgreSQL', 'MySQL', 'Symfony', 'Laravel', 'Vercel', 'AWS', 'Twilio', 'Stripe', 'Mapbox']
+    items: ['Node.js', 'REST APIs', 'SQL', 'PostgreSQL', 'MySQL', 'Firebase', 'Symfony', 'Laravel', 'Vercel', 'AWS', 'Twilio', 'Stripe', 'Mapbox']
   },
   {
     group: 'AI & workflow',
-    items: ['Claude Code', 'Cursor', 'LLM chatbots & automations', 'Voice assistants', 'Automated testing', 'Legacy modernisation']
+    items: ['Claude Code', 'Cursor', 'MCP integrations', 'AI voice & chat assistants', 'Playwright', 'Vitest', 'Git', 'CI/CD (GitHub Actions)', 'Legacy modernisation']
   }
 ]
 
@@ -65,7 +65,7 @@ export const services = [
   },
   {
     title: 'AI features & automation',
-    text: 'Chatbots for your product, AI-generated content, voice assistants and workflow automation.'
+    text: 'Voice and chat assistants that answer questions, collect details and guide customers through booking, plus integrations and workflow automation.'
   }
 ]
 
