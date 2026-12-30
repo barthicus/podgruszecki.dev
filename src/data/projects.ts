@@ -8,6 +8,12 @@ import cfgGarage from '@/assets/projects/cfg/configurator-garage.png'
 import cfgKennel from '@/assets/projects/cfg/configurator-kennel.png'
 import cfgMobile from '@/assets/projects/cfg/configurator-mobile.png'
 import covidpass from '@/assets/projects/covidpass.png'
+import coverConfigurator from '@/assets/projects/covers/3d-configurator.webp'
+import coverViewer from '@/assets/projects/covers/3d-viewer.webp'
+import coverRoutes from '@/assets/projects/covers/routes-planner.webp'
+import coverGuardAfter from '@/assets/projects/covers/update-guard-after.webp'
+import coverGuardBefore from '@/assets/projects/covers/update-guard-before.webp'
+import coverVoltiso from '@/assets/projects/covers/voltiso.webp'
 import painTracker from '@/assets/projects/painTracker.png'
 import portfolio from '@/assets/projects/portfolio.png'
 import rpMap from '@/assets/projects/rp/routes-planner-map.png'
@@ -34,23 +40,18 @@ import { projectsPl } from '@/i18n/pl'
 
 export type Shot = { src: ImageMetadata; alt: string }
 
-export type CoverArtName =
-  | 'route'
-  | 'garage'
-  | 'studio'
-  | 'compare'
-  | 'portfolio'
-  | 'ticket'
-  | 'pulse'
-  | 'building'
-  | 'taurus'
+export type CoverArtName = 'portfolio' | 'entry' | 'pulse' | 'taurus'
 
-/** Thumbnail drawn in code, see ProjectCover.astro. Keep both texts short: they are set large. */
+/** Pictures from the app, laid out by CoverImage.astro; "pair" takes two */
+export type CoverImage = { layout: 'map' | 'cutout' | 'window' | 'pair' | 'fade'; src: ImageMetadata | ImageMetadata[] }
+
+/** Thumbnail, see ProjectCover.astro. Keep both texts short: they are set large. */
 export type Cover = {
   /** "\n" breaks the line */
   title: string
   note: string
-  art: CoverArtName
+  image?: CoverImage
+  art?: CoverArtName
   /** Accent colour */
   color: string
 }
@@ -98,7 +99,7 @@ const allProjects: Project[] = [
       'Used every day by 11 companies, with around 50,000 orders processed so far. A multi-tenant SaaS version is in development.'
     ],
     tags: ['Vue.js', 'Symfony', 'API Platform', 'MySQL / PostgreSQL', 'Mapbox', 'Full-stack'],
-    cover: { title: 'Routes\nPlanner', note: 'Orders and delivery routes', art: 'route', color: '#34d399' },
+    cover: { title: 'Routes\nPlanner', note: 'Orders and delivery routes', image: { layout: 'map', src: coverRoutes }, color: '#2dd4bf' },
     gallery: [
       { src: rpMap, alt: 'Routes Planner: orders list next to a map with order markers' },
       { src: rpOrder, alt: 'Routes Planner: order details with customer, product, payment, route and history' },
@@ -126,7 +127,7 @@ const allProjects: Project[] = [
     ],
     link: 'https://konfigurator-robstal.bluepear.pl',
     tags: ['React', 'Three.js'],
-    cover: { title: 'Configurator', note: 'Garages and kennels in 3D', art: 'garage', color: '#fb923c' },
+    cover: { title: 'Configurator', note: 'Garages and kennels in 3D', image: { layout: 'cutout', src: coverConfigurator }, color: '#38bdf8' },
     video: {
       mp4: '/media/configurator-3d.mp4',
       webm: '/media/configurator-3d.webm',
@@ -200,7 +201,7 @@ const allProjects: Project[] = [
     ],
     link: 'https://voltiso.com',
     tags: ['Astro', 'TypeScript', 'CSS', 'Vercel', 'Cloudflare Turnstile'],
-    cover: { title: 'Voltiso', note: 'Software studio website', art: 'studio', color: '#a78bfa' },
+    cover: { title: 'Voltiso', note: 'Software studio website', image: { layout: 'window', src: coverVoltiso }, color: '#a78bfa' },
     gallery: [
       { src: voltisoHero, alt: 'Voltiso website: hero with the headline "Your product team, faster with AI"' },
       { src: voltisoWork, alt: 'Voltiso website: selected work with case study cards' },
@@ -224,7 +225,7 @@ const allProjects: Project[] = [
     ],
     link: 'https://github.com/barthicus/update-guard',
     tags: ['Node.js', 'Playwright', 'GitHub Actions'],
-    cover: { title: 'update-guard', note: 'Safe dependency updates', art: 'compare', color: '#facc15' },
+    cover: { title: 'update-guard', note: 'Safe dependency updates', image: { layout: 'pair', src: [coverGuardBefore, coverGuardAfter] }, color: '#facc15' },
     gallery: [{ src: updateGuard, alt: 'update-guard: report with before and after pictures of each difference' }]
   },
   {
@@ -243,15 +244,18 @@ const allProjects: Project[] = [
     gallery: [{ src: portfolio, alt: 'This portfolio: home page' }]
   },
   {
-    slug: 'covid-entrance-ticket',
-    title: 'Covid Entrance Ticket',
+    slug: 'covid-entry-screening',
+    title: 'COVID-19 Entry Screening',
     date: '2021-06',
     industry: 'Healthcare',
-    summary: 'Entrance ticket generator for a healthcare facility during the COVID-19 pandemic.',
-    description: ['Next.js and TypeScript web app with Firebase authentication and database.'],
+    summary: 'Health screening app that helped a medical facility decide who could come in during the COVID-19 pandemic.',
+    description: [
+      'Employees and patients answered a symptom survey, and the facility used it to decide whether they could enter. The saved surveys documented the reason for each decision for legal purposes.',
+      'Next.js and TypeScript web app with Firebase authentication and database.'
+    ],
     tags: ['Next.js', 'TypeScript', 'Firebase', 'Material UI'],
-    cover: { title: 'Covid Ticket', note: 'Clinic entrance tickets', art: 'ticket', color: '#38bdf8' },
-    gallery: [{ src: covidpass, alt: 'Covid Entrance Ticket: survey filled in on behalf of a patient' }]
+    cover: { title: 'Entry\nScreening', note: 'COVID-19 health survey', art: 'entry', color: '#34d399' },
+    gallery: [{ src: covidpass, alt: 'COVID-19 Entry Screening: survey filled in on behalf of a patient' }]
   },
   {
     slug: 'pain-tracker',
@@ -277,7 +281,7 @@ const allProjects: Project[] = [
       'React and Three.js app for exploring a 3D building model with virtual markers, hosted on AWS S3 + CloudFront with a Material UI interface.'
     ],
     tags: ['React', 'Three.js', 'AWS', 'Material UI'],
-    cover: { title: '3D Viewer', note: 'Building reconstruction', art: 'building', color: '#22d3ee' },
+    cover: { title: '3D Viewer', note: 'Building reconstruction', image: { layout: 'fade', src: coverViewer }, color: '#22d3ee' },
     gallery: [{ src: buildingViewer, alt: 'Illustration: 3D Reconstruction Viewer with a sample building' }]
   },
   {

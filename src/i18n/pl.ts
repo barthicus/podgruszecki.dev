@@ -238,13 +238,16 @@ export const projectsPl: Record<string, ProjectPl> = {
       'CV powstaje z tych samych danych co strona i jest eksportowane do PDF podczas budowania.'
     ]
   },
-  'covid-entrance-ticket': {
-    cover: { title: 'Bilet COVID', note: 'Wstęp do placówki' },
-    galleryAlts: ['Bilet wstępu COVID: ankieta wypełniana w imieniu pacjenta'],
-    title: 'Bilet wstępu COVID',
+  'covid-entry-screening': {
+    cover: { title: 'Kontrola\nwstępu', note: 'Ankieta COVID-19' },
+    galleryAlts: ['Kontrola wstępu COVID-19: ankieta wypełniana w imieniu pacjenta'],
+    title: 'Kontrola wstępu COVID-19',
     industry: 'Medycyna',
-    summary: 'Generator biletów wstępu dla placówki medycznej w czasie pandemii COVID-19.',
-    description: ['Aplikacja w Next.js i TypeScript z uwierzytelnianiem i bazą danych Firebase.']
+    summary: 'Aplikacja z ankietą zdrowotną, która w czasie pandemii COVID-19 pomagała placówce medycznej decydować, kogo wpuścić.',
+    description: [
+      'Pracownicy i pacjenci wypełniali ankietę o objawach, a placówka na jej podstawie decydowała, czy mogą wejść na jej teren. Zapisane ankiety były podkładką prawną dla każdej takiej decyzji.',
+      'Aplikacja w Next.js i TypeScript z uwierzytelnianiem i bazą danych Firebase.'
+    ]
   },
   'pain-tracker': {
     cover: { note: 'Dziennik objawów' },

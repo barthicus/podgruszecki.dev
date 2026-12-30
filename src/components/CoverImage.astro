@@ -1,0 +1,125 @@
+---
+// Pictures from the app itself for ProjectCover, cut out of the project's screens (src/assets/projects/covers).
+// Sizes are in cqw, like the rest of the cover. The name covers the bottom left.
+import { Image } from 'astro:assets'
+
+import type { CoverImage } from '@/data/projects'
+
+type Props = { image: CoverImage }
+const { layout, src } = Astro.props.image
+const files = Array.isArray(src) ? src : [src]
+
+// Map pins in % of the cover, drawn over the map so that they stay sharp
+const pins = [
+  { x: 41, y: 24, s: 0.8, c: '#fbbf24' },
+  { x: 63, y: 44, s: 1.15, c: 'var(--cover)' },
+  { x: 86, y: 30, s: 0.95, c: '#fb7185' },
+  { x: 80, y: 70, s: 1, c: 'var(--cover)' }
+]
+---
+
+<span class:list={['picture', layout]}>
+  {files.map(file => (
+    <span class="frame">
+      {layout === 'window' && (
+        <span class="bar">
+          <i />
+          <i />
+          <i />
+        </span>
+      )}
+      <Image src={file} alt="" widths={[400, 640, 900]} sizes="(min-width: 1024px) 420px, 100vw" class="block w-full" />
+    </span>
+  ))}
+  {layout === 'map' &&
+    pins.map(p => (
+      <svg viewBox="0 0 24 34" class="pin" style={`left:${p.x}%;top:${p.y}%;width:${p.s * 8}cqw;color:${p.c}`}>
+        <path d="M12 33C5 23 1 18 1 12a11 11 0 0 1 22 0c0 6-4 11-11 21Z" fill="currentColor" />
+        <circle cx="12" cy="12" r="4.3" fill="#fff" />
+      </svg>
+    ))}
+</span>
+
+<style>
+  .picture {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+  .frame {
+    display: block;
+  }
+
+  /* Map: only its light lines show, fading out under the name */
+  .map .frame {
+    mix-blend-mode: screen;
+    opacity: 0.75;
+    mask-image: radial-gradient(circle at 75% 35%, #000 35%, transparent 85%);
+  }
+  .pin {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    filter: drop-shadow(0 1cqw 1.2cqw rgb(0 0 0 / 0.55));
+  }
+
+  /* Object cut out of its background, standing on the cover */
+  .cutout .frame {
+    position: absolute;
+    top: 6cqw;
+    right: 6cqw;
+    width: 43cqw;
+    filter: drop-shadow(0 2.5cqw 2.5cqw rgb(0 0 0 / 0.55));
+  }
+
+  /* Browser window */
+  .window .frame {
+    position: absolute;
+    top: 5cqw;
+    right: 4cqw;
+    width: 59cqw;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: 2cqw;
+    background: #1b2136;
+    box-shadow: 0 3cqw 6cqw rgb(0 0 0 / 0.45);
+  }
+  .bar {
+    display: flex;
+    gap: 1.1cqw;
+    padding: 1.4cqw 1.8cqw;
+  }
+  .bar i {
+    width: 1.4cqw;
+    height: 1.4cqw;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.35);
+  }
+
+  /* Two pictures, the second one over the first */
+  .pair .frame {
+    position: absolute;
+    top: 5cqw;
+    left: 27cqw;
+    width: 40cqw;
+    overflow: hidden;
+    border-radius: 1.6cqw;
+    box-shadow: 0 2cqw 4cqw rgb(0 0 0 / 0.5);
+  }
+  .pair .frame:first-child {
+    opacity: 0.6;
+  }
+  .pair .frame + .frame {
+    top: 17cqw;
+    left: 53cqw;
+    outline: 0.7cqw solid var(--cover);
+  }
+
+  /* Picture blending into the background */
+  .fade .frame {
+    position: absolute;
+    top: -3cqw;
+    right: -5cqw;
+    width: 70cqw;
+    mask-image: radial-gradient(ellipse 50% 50% at 50% 48%, #000 50%, transparent);
+  }
+</style>

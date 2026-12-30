@@ -1,8 +1,9 @@
 ---
-// Project thumbnail. All of them share one layout: dark background, a glow and a drawing in the project's
-// accent colour, and a large name. Sizes are in cqw, so the cover scales as a whole like an image.
+// Project thumbnail. All of them share one layout: dark background, a glow in the project's accent colour,
+// a picture from the app (or its logo or a drawing) and a large name. Sizes are in cqw, so the cover scales as a whole like an image.
 // Decorative: the project's name is always repeated in text next to it.
 import CoverArt from '@/components/CoverArt.astro'
+import CoverImage from '@/components/CoverImage.astro'
 import type { Cover } from '@/data/projects'
 
 type Props = { cover: Cover }
@@ -10,7 +11,8 @@ const { cover } = Astro.props
 ---
 
 <span class="cover" style={`--cover: ${cover.color}`} aria-hidden="true">
-  <CoverArt name={cover.art} />
+  {cover.image && <CoverImage image={cover.image} />}
+  {cover.art && <CoverArt name={cover.art} />}
   <span class="text">
     <span class="title">{cover.title}</span>
     <span class="note">{cover.note}</span>
@@ -46,6 +48,7 @@ const { cover } = Astro.props
     line-height: 1;
     letter-spacing: -0.035em;
     color: #fff;
+    text-shadow: 0 0.6cqw 3cqw rgb(11 17 32 / 0.8);
   }
   .note {
     display: block;
