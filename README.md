@@ -1,5 +1,3 @@
-[![podgruszecki.dev: portfolio and CV of Bartosz Podgruszecki](docs/banner.png)](https://podgruszecki.dev)
-
 # podgruszecki.dev
 
 [![Astro](https://img.shields.io/badge/Astro-0b1120?logo=astro)](https://astro.build)
