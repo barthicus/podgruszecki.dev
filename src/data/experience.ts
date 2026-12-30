@@ -38,7 +38,7 @@ export const jobs: Job[] = [
     type: 'Own business since 2019 · B2B',
     start: '2018',
     summary:
-      'I work for several long-term clients in parallel, usually solo or in teams of up to 5, and own projects from research and estimate to production and maintenance. I use Claude Code and Cursor every day: agents write most of the code, while I plan, review it and cover changes with automated tests. That lets me deliver about 3x faster.',
+      'I work for several long-term clients in parallel, usually solo or in teams of up to 5, and own projects from research and estimate to production and maintenance. I use Claude Code and Cursor every day: agents write most of the code, while I plan, review it and cover changes with automated tests.',
     cvSummary:
       'Long-term clients in parallel, solo or in teams of up to 5. AI-first workflow: agents (Claude Code, Cursor) write most of the code, I plan, review and cover it with automated tests.',
     engagements: [
@@ -46,26 +46,28 @@ export const jobs: Job[] = [
         company: 'Voltiso',
         url: 'http://voltiso.com',
         type: 'Partner · B2B',
+        role: 'Senior Full-Stack Engineer',
         start: '2018',
         summary: 'Lead developer of a telehealth platform used by ~30 doctors daily and of trade show software for a global medtech company.',
         bullets: [
-          'Lead developer of a [telehealth platform](case:telehealth-platform) for a US medical practice, most of it written by me from scratch (Next.js, Firebase, Twilio): **~30 doctors** daily, **~6,000 patients**, **~6,500 consultations**.',
+          'Lead developer of a [telehealth platform](case:telehealth-platform) for a US medical practice, most of it written by me from scratch (Next.js, TypeScript, Firebase, Twilio): **~30 doctors** daily, **~6,000 patients**, **~6,500 consultations**.',
           'Lead developer of a [trade show demo platform](case:trade-show-platform) for a global medtech company (Next.js, Expo, Firebase): **15 shows a year**, up to **~1,000 users** per show, QR check-in and CRM sync.',
+          'Part of a team building an **AI voice and chat assistant** for healthcare (in development): it runs an initial interview, helps book a visit and answers common questions.',
           'Designed and built the [company website](case:voltiso-website) (Astro); built Expo apps and headless CMS sites (Sanity.io, Storyblok, Strapi), write estimates and onboard new developers.'
         ],
-        tags: ['Next.js', 'React', 'TypeScript', 'Expo', 'Firebase', 'Twilio']
+        tags: ['Next.js', 'React', 'TypeScript', 'Expo', 'Firebase', 'Twilio', 'AI']
       },
       {
         company: 'Own products & direct clients',
         type: 'B2B',
+        role: 'Senior Full-Stack Engineer',
         start: '2018',
-        summary: 'Routes Planner (~50,000 orders, 11 companies), 3D configurators for 4 steel manufacturers and LLM features.',
+        summary: 'Routes Planner (~50,000 orders, 11 companies) and 3D configurators for 4 steel manufacturers.',
         bullets: [
           'Designed and built [Routes Planner](case:routes-planner) from scratch (Vue.js, Symfony, MySQL/PostgreSQL, Mapbox): order and delivery route planning used daily by **11 companies**, **~50,000 orders** processed. Leading the SaaS rewrite.',
-          'Built a [real-time 3D garage & kennel configurator](https://konfigurator-robstal.bluepear.pl) (React, Three.js) used by **4 steel manufacturers**: live pricing, PDF export with technical drawings and online ordering.',
-          'Shipped LLM features: a support chatbot that knows the company and its system, AI-assisted content and image generation, and a voice assistant that places orders.'
+          'Built a [real-time 3D garage & kennel configurator](https://konfigurator-robstal.bluepear.pl) (React, Three.js) used by **4 steel manufacturers**: live pricing, PDF export with technical drawings and online ordering.'
         ],
-        tags: ['TypeScript', 'React', 'TanStack Start', 'Vue.js', 'Three.js', 'AI']
+        tags: ['TypeScript', 'React', 'TanStack Start', 'Vue.js', 'Three.js']
       },
       {
         company: 'Usterka.pl',
@@ -76,9 +78,10 @@ export const jobs: Job[] = [
         end: '08/2026',
         summary: 'Home services platform: public website, client panel and booking system.',
         bullets: [
-          'Full-stack work on a home services platform: public website and landing pages, client panel and booking system.'
+          'Worked across a home services platform, mainly on the front end: client panel, booking system, public website and landing pages.',
+          'Also built and maintained back-end features in internal and client-facing systems.'
         ],
-        tags: ['TypeScript', 'Full-stack']
+        tags: ['Full-stack', 'Frontend']
       }
     ]
   },
@@ -92,14 +95,13 @@ export const jobs: Job[] = [
     bullets: [
       'Built web apps in Vue.js and React with Three.js, and back ends in Laravel and API Platform (REST, JWT).',
       'Wrote a case management system with a PDF document generator for a law firm and an order management system with map markers for a steel construction manufacturer (the first version of [Routes Planner](case:routes-planner)).',
-      'Created custom WordPress themes and plugins and Bolt CMS websites, and optimised sites for SEO and loading speed.',
-      'Designed logos and responsive layouts.'
+      'Created custom WordPress themes and plugins, and optimised sites for SEO and loading speed.'
     ],
     tags: ['Vue.js', 'React', 'Three.js', 'Laravel', 'WordPress', 'SEO']
   }
 ]
 
-export const formatPeriod = (item: { start: string; end?: string }) => (item.end ? `${item.start}-${item.end}` : `since ${item.start}`)
+export const formatPeriod = (item: { start: string; end?: string }) => formatPeriodFor('en')(item)
 
 // --- Localised getters -----------------------------------------------------
 
@@ -127,4 +129,4 @@ export const getJobs = (lang: Lang): Job[] =>
     : jobs
 
 export const formatPeriodFor = (lang: Lang) => (item: { start: string; end?: string }) =>
-  item.end ? `${item.start}-${item.end}` : `${lang === 'pl' ? 'od' : 'since'} ${item.start}`
+  `${item.start} – ${item.end ?? (lang === 'pl' ? 'obecnie' : 'Present')}`

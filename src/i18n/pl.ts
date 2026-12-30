@@ -30,7 +30,7 @@ export const skillsPl = [
   { group: 'Backend i platformy' },
   {
     group: 'AI i sposób pracy',
-    items: ['Claude Code', 'Cursor', 'Chatboty i automatyzacje LLM', 'Asystenci głosowi', 'Testy automatyczne', 'Modernizacja starszego kodu']
+    items: ['Claude Code', 'Cursor', 'Integracje MCP', 'Asystenci AI (głos i czat)', 'Playwright', 'Vitest', 'Git', 'CI/CD (GitHub Actions)', 'Modernizacja starszego kodu']
   }
 ]
 
@@ -49,7 +49,7 @@ export const servicesPl = [
   },
   {
     title: 'Funkcje AI i automatyzacja',
-    text: 'Chatboty dla Twojego produktu, treści generowane przez AI, asystenci głosowi i automatyzacja procesów.'
+    text: 'Asystenci głosowi i czatowi, którzy odpowiadają na pytania, zbierają dane i pomagają klientom umówić wizytę, a do tego integracje i automatyzacja procesów.'
   }
 ]
 
@@ -67,7 +67,7 @@ export const jobsPl: JobPl[] = [
     company: 'Własna działalność',
     type: 'Działalność gospodarcza od 2019 · B2B',
     summary:
-      'Pracuję równolegle dla kilku stałych klientów, zwykle samodzielnie lub w zespołach do 5 osób, i odpowiadam za projekty od analizy i wyceny po wdrożenie i utrzymanie. Na co dzień korzystam z AI (Claude Code, Cursor): agenci piszą większość kodu, a ja planuję, robię code review i zabezpieczam zmiany testami automatycznymi. Dzięki temu dostarczam ok. 3 razy szybciej.',
+      'Pracuję równolegle dla kilku stałych klientów, zwykle samodzielnie lub w zespołach do 5 osób, i odpowiadam za projekty od analizy i wyceny po wdrożenie i utrzymanie. Na co dzień korzystam z AI (Claude Code, Cursor): agenci piszą większość kodu, a ja planuję, robię code review i zabezpieczam zmiany testami automatycznymi.',
     cvSummary:
       'Kilku stałych klientów równolegle, samodzielnie lub w zespołach do 5 osób. Praca z AI: agenci (Claude Code, Cursor) piszą większość kodu, a ja planuję, robię code review i zabezpieczam zmiany testami.',
     engagements: [
@@ -75,23 +75,26 @@ export const jobsPl: JobPl[] = [
         type: 'Wspólnik · B2B',
         summary: 'Główny programista platformy telemedycznej (~30 lekarzy dziennie) i oprogramowania targowego dla globalnej firmy medtech.',
         bullets: [
-          'Główny programista [platformy telemedycznej](case:telehealth-platform) dla amerykańskiej praktyki lekarskiej, większość kodu napisałem od zera (Next.js, Firebase, Twilio): **~30 lekarzy** dziennie, **~6 000 pacjentów**, **~6 500 konsultacji**.',
+          'Główny programista [platformy telemedycznej](case:telehealth-platform) dla amerykańskiej praktyki lekarskiej, większość kodu napisałem od zera (Next.js, TypeScript, Firebase, Twilio): **~30 lekarzy** dziennie, **~6 000 pacjentów**, **~6 500 konsultacji**.',
           'Główny programista [platformy do prezentacji na targach](case:trade-show-platform) dla globalnej firmy medtech (Next.js, Expo, Firebase): **15 targów rocznie**, do **~1 000 użytkowników** na targach, check-in kodami QR i synchronizacja z CRM.',
+          'Współtworzę w zespole **asystenta AI (głos i czat)** dla branży medycznej (w trakcie tworzenia): prowadzi wstępny wywiad, pomaga umówić wizytę i odpowiada na częste pytania.',
           'Zaprojektowałem i zbudowałem [stronę firmy](case:voltiso-website) (Astro); tworzyłem aplikacje w Expo i strony na headless CMS (Sanity.io, Storyblok, Strapi), przygotowuję wyceny i wdrażam nowych programistów.'
         ]
       },
       {
         company: 'Własne produkty i klienci bezpośredni',
-        summary: 'Routes Planner (~50 000 zamówień, 11 firm), konfiguratory 3D dla 4 producentów i funkcje AI.',
+        summary: 'Routes Planner (~50 000 zamówień, 11 firm) i konfiguratory 3D dla 4 producentów.',
         bullets: [
           'Zaprojektowałem i zbudowałem od zera [Routes Planner](case:routes-planner) (Vue.js, Symfony, MySQL/PostgreSQL, Mapbox), system planowania zamówień i tras dostaw: codziennie używa go **11 firm**, przeszło przez niego **~50 000 zamówień**. Prowadzę prace nad wersją SaaS.',
-          'Zbudowałem [konfigurator 3D garaży i kojców](https://konfigurator-robstal.bluepear.pl) (React, Three.js) używany przez **4 producentów** konstrukcji stalowych: wycena na żywo, PDF z rzutami technicznymi i zamawianie online.',
-          'Wdrożyłem funkcje oparte na LLM: chatbota znającego firmę i jej system, generowanie treści i grafik przez AI oraz asystenta głosowego, który składa zamówienia.'
+          'Zbudowałem [konfigurator 3D garaży i kojców](https://konfigurator-robstal.bluepear.pl) (React, Three.js) używany przez **4 producentów** konstrukcji stalowych: wycena na żywo, PDF z rzutami technicznymi i zamawianie online.'
         ]
       },
       {
         summary: 'Platforma usług domowych: strona, panel klienta i system rezerwacji.',
-        bullets: ['Frontend i backend platformy usług domowych: strona firmowa i landing page, panel klienta oraz system rezerwacji.']
+        bullets: [
+          'Praca nad platformą usług domowych, głównie po stronie frontendu: panel klienta, system rezerwacji, strona firmowa i landing page.',
+          'Tworzenie i utrzymanie funkcji backendowych w systemach wewnętrznych i dla klientów.'
+        ]
       }
     ]
   },
@@ -102,8 +105,7 @@ export const jobsPl: JobPl[] = [
     bullets: [
       'Tworzyłem aplikacje webowe w Vue.js i React z Three.js oraz backend w Laravelu i API Platform (REST, JWT).',
       'Napisałem system zarządzania sprawami z generatorem dokumentów PDF dla kancelarii prawnej oraz system zarządzania zamówieniami ze znacznikami na mapie dla producenta konstrukcji stalowych (pierwsza wersja [Routes Plannera](case:routes-planner)).',
-      'Tworzyłem dedykowane motywy i wtyczki WordPress oraz strony na Bolt CMS, optymalizowałem strony pod SEO i szybkość ładowania.',
-      'Projektowałem logotypy i responsywne layouty.'
+      'Tworzyłem dedykowane motywy i wtyczki WordPress, optymalizowałem strony pod SEO i szybkość ładowania.'
     ]
   }
 ]
